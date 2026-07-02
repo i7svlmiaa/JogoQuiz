@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Quiz em JavaScript</title>
+
+    <style>
+        /* Reset */
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#2980b9,#6dd5fa);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+        }
+
+        .quiz-card{
+            background:#fff;
+            width:90%;
+            max-width:600px;
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0 8px 20px rgba(0,0,0,.3);
+            text-align:center;
+        }
+
+        .placar{
+            font-size:24px;
+            font-weight:bold;
+            margin-bottom:20px;
+            color:#2c3e50;
+        }
+
+        #pergunta{
+            margin-bottom:25px;
+            color:#34495e;
+            font-size:24px;
+        }
+
+        .opcoes{
+            display:flex;
+            flex-direction:column;
+            gap:15px;
+        }
+
+        .btn-opcao{
+            background:#3498db;
+            color:white;
+            border:none;
+            padding:15px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:18px;
+            transition:0.3s;
+        }
+
+        .btn-opcao:hover:not(:disabled){
+            background:#2980b9;
+            transform:scale(1.03);
+        }
+
+        .btn-opcao:disabled{
+            cursor:not-allowed;
+            opacity:0.8;
+        }
+
+        .correta{
+            background:#2ecc71 !important;
+        }
+
+        .errada{
+            background:#e74c3c !important;
+        }
+
+        #btnProximo{
+            margin-top:20px;
+            padding:12px 25px;
+            background:#f1c40f;
+            color:#333;
+            border:none;
+            border-radius:8px;
+            font-size:17px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        #btnProximo:hover{
+            background:#f39c12;
+        }
+
+        @media(max-width:600px){
+            .quiz-card{
+                padding:20px;
+            }
+
+            #pergunta{
+                font-size:20px;
+            }
+
+            .btn-opcao{
+                font-size:16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-card">
+    <div class="placar">
+        Pontos: <span id="pontuacao">0</span>
+    </div>
+
+    <h2 id="pergunta">Pergunta</h2>
+
+    <div class="opcoes" id="botoesOpcoes"></div>
+
+    <button id="btnProximo" onclick="proximaPergunta()" style="display:none;">
+        Próxima
+    </button>
+</div>
+
+<script>
+const perguntas = [
+    {
+        q: "Quantas vezes o Brasil foi campeão mundial de vôlei?",
+        opcoes: ["2 títulos", "3 títulos", "6 títulos", "4 títulos"],
+        correta: 1
+    },
+    {
+        q: "Qual o maior goleador do Brasil em Copas do Mundo?",
+        opcoes: ["Pelé", "Ronaldo", "Neymar", "Romário"],
+        correta: 1
+    },
+    {
+        q: "Qual a população atual do Distrito Federal?",
+        opcoes: [
+            "2.200.152 habitantes",
+            "1.972.325 habitantes",
+            "5.252.325 habitantes",
+            "2.996.899 habitantes"
+        ],
+        correta: 3
+    },
+    {
+        q: "Qual é o maior planeta do Sistema Solar?",
+        opcoes: ["Terra", "Marte", "Júpiter", "Saturno"],
+        correta: 2
+    },
+    {
+        q: "Quem pintou a obra Mona Lisa?",
+        opcoes: ["Pablo Picasso", "Vincent van Gogh", "Leonardo da Vinci", "Michelangelo"],
+        correta: 2
+    },
+    {
+        q: "Qual é o elemento químico representado pelo símbolo O?",
+        opcoes: ["Ouro", "Oxigênio", "Ósmio", "Prata"],
+        correta: 1
+    },
+    {
+        q: "Quantos continentes existem no planeta Terra?",
+        opcoes: ["5", "6", "7", "8"],
+        correta: 2
+    },
+    {
+        q: "Qual linguagem é usada para estilizar páginas da web?",
+        opcoes: ["HTML", "Python", "CSS", "Java"],
+        correta: 2
+    }
+];
+
+
+
+let indiceAtual = 0;
+let pontos = 0;
+
+function carregarPergunta() {
+    resetarEstado();
+
+    const p = perguntas[indiceAtual];
+
+    document.getElementById("pergunta").innerText = p.q;
+
+    const divOpcoes = document.getElementById("botoesOpcoes");
+    divOpcoes.innerHTML = "";
+
+    p.opcoes.forEach((opcao, index) => {
+        const btn = document.createElement("button");
+
+        btn.innerText = opcao;
+        btn.className = "btn-opcao";
+
+        btn.onclick = () => verificarResposta(index, btn);
+
+        divOpcoes.appendChild(btn);
+    });
+}
+
+function verificarResposta(indexSelecionado, btnClicado) {
+
+    const p = perguntas[indiceAtual];
+    const botoes = document.querySelectorAll(".btn-opcao");
+
+    botoes.forEach(btn => btn.disabled = true);
+
+    if(indexSelecionado === p.correta){
+
+        btnClicado.classList.add("correta");
+
+        pontos++;
+
+        document.getElementById("pontuacao").innerText = pontos;
+
+    }else{
+
+        btnClicado.classList.add("errada");
+
+        botoes[p.correta].classList.add("correta");
+    }
+
+    document.getElementById("btnProximo").style.display = "inline-block";
+}
+
+function proximaPergunta(){
+
+    indiceAtual++;
+
+    if(indiceAtual < perguntas.length){
+
+        carregarPergunta();
+
+    }else{
+
+        document.querySelector(".quiz-card").innerHTML = `
+            <h2>🏆 Fim de Jogo!</h2>
+            <br>
+            <p>Você fez <strong>${pontos}</strong> de <strong>${perguntas.length}</strong> pontos.</p>
+            <br>
+            <button onclick="location.reload()" style="padding:12px 25px;background:#3498db;color:white;border:none;border-radius:8px;cursor:pointer;">
+                Jogar Novamente
+            </button>
+        `;
+    }
+}
+
+function resetarEstado(){
+    document.getElementById("btnProximo").style.display = "none";
+}
+
+carregarPergunta();
+</script>
+
+</body>
+</html>
